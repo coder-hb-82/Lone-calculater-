@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free global mortgage and loan calculator. Calculate your monthly EMI payments, total interest, and principal with our interactive charts.">
+    <title>Global Mortgage Calculator | Estimate Your EMI & Loan Interest</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Professional Color Scheme & Fonts */
+        :root {
+            --primary-color: #0f172a;
+            --secondary-color: #3b82f6;
+            --text-color: #334155;
+            --bg-color: #f8fafc;
+            --white: #ffffff;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; line-height: 1.6; }
+        
+        body { background-color: var(--bg-color); color: var(--text-color); }
+        
+        header { background: var(--white); padding: 15px 5%; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--secondary-color); }
+        .logo { font-size: 24px; font-weight: bold; color: var(--primary-color); text-decoration: none; }
+        .nav-links a { margin-left: 20px; text-decoration: none; color: var(--text-color); font-weight: 500; font-size: 14px; }
+        
+        .container { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
+
+        .calculator-container { background: var(--white); border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); display: flex; flex-wrap: wrap; overflow: hidden; margin-bottom: 50px; }
+        .input-section, .result-section { padding: 40px; flex: 1 1 400px; }
+        .input-section { border-right: 1px solid var(--border); }
+        .result-section { background-color: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        
+        .input-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: var(--primary-color); font-weight: 600; font-size: 14px; }
+        input, select { width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: 6px; font-size: 16px; outline: none; transition: border-color 0.2s; }
+        input:focus, select:focus { border-color: var(--secondary-color); }
+        
+        button { width: 100%; padding: 14px; background-color: var(--secondary-color); color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background-color 0.2s; margin-top: 10px; }
+        button:hover { background-color: #2563eb; }
+
+        .result-box { text-align: center; margin-bottom: 30px; width: 100%; }
+        .result-title { color: #64748b; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+        .emi-amount { color: var(--primary-color); font-size: 42px; font-weight: bold; margin: 10px 0; }
+        
+        .summary-details { width: 100%; margin-bottom: 20px; border-top: 1px solid var(--border); padding-top: 20px; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 15px; border-bottom: 1px dashed var(--border); padding-bottom: 8px; }
+        .summary-value { font-weight: bold; color: var(--primary-color); }
+        .chart-container { width: 100%; max-width: 250px; }
+
+        .content-section { background: var(--white); padding: 40px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 50px; }
+        .content-section h1 { color: var(--primary-color); font-size: 28px; margin-bottom: 20px; border-bottom: 2px solid var(--secondary-color); padding-bottom: 10px; display: inline-block; }
+        
+        footer { background: var(--primary-color); color: white; text-align: center; padding: 30px 20px; font-size: 14px; }
+        .footer-links a { color: #94a3b8; text-decoration: none; margin: 0 10px; }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .input-section, .result-section, .content-section { padding: 20px; flex: 1 1 100%; border-right: none; }
+            .emi-amount { font-size: 32px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="logo">FinCalc Pro</a>
+        <div class="nav-links">
+            <a href="#">Home</a>
+            <a href="#">Calculators</a>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: var(--primary-color); font-size: 32px;">Advanced Mortgage & Loan Calculator</h1>
+        </div>
+
+        <div class="calculator-container">
+            <div class="input-section">
+                
+                <div class="input-group">
+                    <label for="country">Select Country / Currency</label>
+                    <!-- IMPORTANT: onCountryChange function is called when user changes dropdown -->
+                    <select id="country" onchange="onCountryChange()">
+                        <option value="en-US,USD,6.8">🇺🇸 United States (USD $)</option>
+                        <option value="en-GB,GBP,5.5">🇬🇧 United Kingdom (GBP £)</option>
+                        <option value="en-CA,CAD,5.8">🇨🇦 Canada (CAD $)</option>
+                        <option value="en-AU,AUD,6.2">🇦🇺 Australia (AUD $)</option>
+                        <option value="en-IN,INR,8.9">🇮🇳 India (INR ₹)</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="principal">Total Loan Amount</label>
+                    <input type="number" id="principal" value="300000">
+                </div>
+                
+                <div class="input-group">
+                    <!-- Interest rate will auto-update here -->
+                    <label for="interest">Standard Annual Interest Rate (%)</label>
+                    <input type="number" id="interest" step="0.1" value="6.8">
+                </div>
+                
+                <div class="input-group">
+                    <label for="years">Loan Term (Duration in Years)</label>
+                    <input type="number" id="years" value="30">
+                </div>
+
+                <button onclick="calculateMortgage()">Calculate My Payment</button>
+            </div>
+
+            <div class="result-section">
+                <div class="result-box">
+                    <div class="result-title">Your Monthly Payment (EMI)</div>
+                    <div class="emi-amount" id="monthly-payment">0.00</div>
+                </div>
+
+                <div class="summary-details">
+                    <div class="summary-row">
+                        <span>Principal Amount</span>
+                        <span class="summary-value" id="summary-principal">0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Total Interest to be Paid</span>
+                        <span class="summary-value" id="summary-interest">0.00</span>
+                    </div>
+                    <div class="summary-row" style="border-bottom: none;">
+                        <span>Total Cost of Loan</span>
+                        <span class="summary-value" id="summary-total">0.00</span>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="loanChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEO & AdSense Optimized Content Section Starts Here -->
+<div class="content-section" style="max-width: 900px; margin: 40px auto; padding: 30px; background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); font-family: 'Segoe UI', sans-serif;">
+    
+    <!-- H1 is critical for SEO -->
+    <h1 style="color: #1e293b; font-size: 28px; border-bottom: 2px solid #3b82f6; padding-bottom: 10px; margin-bottom: 20px;">Comprehensive Guide to Mortgage Calculations and EMI Planning</h1>
+    
+    <p style="color: #475569; line-height: 1.8; font-size: 16px; margin-bottom: 20px;">
+        Purchasing a home is arguably one of the most significant financial milestones in a person's life. However, navigating the complexities of housing loans, interest rates, and long-term financial commitments can be overwhelming. Our <strong>Global Mortgage Calculator</strong> is designed to demystify this process, providing you with transparent, instant, and accurate estimates of your Equated Monthly Installments (EMI).
+    </p>
+
+    <h2 style="color: #1e293b; font-size: 22px; margin-top: 30px; margin-bottom: 15px;">How Does the Mortgage Calculator Work?</h2>
+    <p style="color: #475569; line-height: 1.8; font-size: 16px; margin-bottom: 15px;">
+        This tool uses the standard amortization formula utilized by global financial institutions. To get the most accurate result, you need to input three critical variables:
+    </p>
+    <ul style="color: #475569; line-height: 1.8; font-size: 16px; margin-left: 25px; margin-bottom: 20px;">
+        <li><strong>Principal Amount:</strong> The total sum you plan to borrow from the lender (excluding your down payment).</li>
+        <li><strong>Annual Interest Rate:</strong> The percentage charged by the bank. Our tool auto-adjusts to average rates based on your selected country, but you can customize it manually.</li>
+        <li><strong>Loan Term (Tenure):</strong> The duration over which you will repay the loan, typically ranging from 15 to 30 years.</li>
+    </ul>
+
+    <h2 style="color: #1e293b; font-size: 22px; margin-top: 30px; margin-bottom: 15px;">The Concept of Loan Amortization</h2>
+    <p style="color: #475569; line-height: 1.8; font-size: 16px; margin-bottom: 20px;">
+        When you make an EMI payment, the money is split into two parts: a portion goes towards paying down the <em>Principal</em>, and the rest goes towards the <em>Interest</em>. In the initial years of a mortgage, a significantly larger portion of your EMI goes strictly toward interest. As the principal balance decreases over the years, the interest portion shrinks, and more of your money goes toward building actual home equity. Visualizing this through our pie chart helps you understand the true cost of borrowing.
+    </p>
+
+    <h2 style="color: #1e293b; font-size: 22px; margin-top: 30px; margin-bottom: 15px;">3 Strategic Ways to Reduce Your Total Interest Burden</h2>
+    <p style="color: #475569; line-height: 1.8; font-size: 16px; margin-bottom: 15px;">
+        Over a 30-year period, it is not uncommon for borrowers to pay nearly double the original loan amount due to interest accumulation. Here is how you can mitigate this:
+    </p>
+    <ol style="color: #475569; line-height: 1.8; font-size: 16px; margin-left: 25px; margin-bottom: 20px;">
+        <li style="margin-bottom: 10px;"><strong>Increase Your Down Payment:</strong> Aiming for a 20% down payment not only reduces the principal amount you borrow but often eliminates the need for expensive Private Mortgage Insurance (PMI).</li>
+        <li style="margin-bottom: 10px;"><strong>Opt for a Shorter Tenure:</strong> While a 15-year mortgage will increase your monthly EMI, it will slash your total lifetime interest payout by tens of thousands of dollars compared to a 30-year term.</li>
+        <li style="margin-bottom: 10px;"><strong>Make Extra Principal Payments:</strong> Committing to just one extra EMI payment per year (applied directly to the principal) can shave several years off your total loan duration.</li>
+    </ol>
+
+    <!-- Google Loves FAQ Sections (Structured Data) -->
+    <div style="background-color: #f8fafc; padding: 25px; border-radius: 8px; margin-top: 30px; border-left: 4px solid #3b82f6;">
+        <h3 style="color: #1e293b; font-size: 20px; margin-bottom: 15px;">Frequently Asked Questions (FAQs)</h3>
+        
+        <h4 style="color: #334155; font-size: 16px; margin-bottom: 8px;">1. Does this calculator include Property Tax and Insurance?</h4>
+        <p style="color: #475569; font-size: 15px; margin-bottom: 15px;">No, this specific calculator strictly computes the Principal and Interest (P&I) components. Homeowners should manually budget for property taxes, home insurance, and HOA fees, which vary significantly by location.</p>
+        
+        <h4 style="color: #334155; font-size: 16px; margin-bottom: 8px;">2. Can I use this tool for an Auto Loan or Personal Loan?</h4>
+        <p style="color: #475569; font-size: 15px; margin-bottom: 15px;">Absolutely. The mathematical amortization formula for fixed-rate auto loans and personal loans is identical to mortgages. Just enter the respective principal, interest rate, and term.</p>
+        
+        <h4 style="color: #334155; font-size: 16px; margin-bottom: 8px;">3. Why does the interest rate change when I switch countries?</h4>
+        <p style="color: #475569; font-size: 15px; margin-bottom: 0;">Different countries have different central bank policies and economic conditions. Our tool auto-fills the average current national interest rate for your selected region as a helpful baseline.</p>
+    </div>
+    
+    <p style="color: #64748b; font-size: 13px; margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 15px;">
+        <strong>Disclaimer:</strong> The figures provided by this calculator are estimates for educational and planning purposes only. They do not constitute an offer of credit or professional financial advice. Always consult with a licensed financial advisor or lender for exact figures.
+    </p>
+</div>
+<!-- SEO Content Ends Here -->
+
+            <h1>How to Use This Mortgage Calculator</h1>
+            <p>Buying a home is one of the most significant financial decisions you will ever make. Our free, interactive calculator helps you estimate your monthly payments instantly.</p>
+        </div>
+
+    </div>
+
+    <footer style="background: #0f172a; color: white; text-align: center; padding: 30px 20px; font-size: 14px; margin-top: 20px;">
+    <div style="margin-bottom: 15px;">
+        <a href="privacy.html" style="color: #94a3b8; text-decoration: none; margin: 0 10px; font-weight: 600;">Privacy Policy</a> | 
+        <a href="terms.html" style="color: #94a3b8; text-decoration: none; margin: 0 10px; font-weight: 600;">Terms of Service</a> | 
+        <a href="about.html" style="color: #94a3b8; text-decoration: none; margin: 0 10px; font-weight: 600;">About Us</a> | 
+        <a href="contact.html" style="color: #94a3b8; text-decoration: none; margin: 0 10px; font-weight: 600;">Contact Us</a>
+    </div>
+    <p>&copy; 2026 FinCalc Pro. All rights reserved. This calculator is for educational purposes only.</p>
+</footer>
+
+
+    <!-- JavaScript Logic -->
+    <script>
+        let mortgageChart = null;
+
+        // NEW FUNCTION: Updates interest rate automatically when country is changed
+        function onCountryChange() {
+            // Get the selected option's value (e.g., "en-IN,INR,8.9")
+            const countryVal = document.getElementById('country').value.split(',');
+            
+            // The 3rd item in the array is the default interest rate for that country
+            const defaultInterestRate = countryVal[2];
+            
+            // Change the value in the interest input box automatically
+            document.getElementById('interest').value = defaultInterestRate;
+
+            // Re-calculate the loan with the new settings
+            calculateMortgage();
+        }
+
+        const formatCurrency = (amount) => {
+            const countryVal = document.getElementById('country').value.split(',');
+            const localeConfig = countryVal[0];
+            const currencyConfig = countryVal[1];
+
+            return new Intl.NumberFormat(localeConfig, {
+                style: 'currency',
+                currency: currencyConfig,
+                minimumFractionDigits: 2
+            }).format(amount);
+        };
+
+        function calculateMortgage() {
+            const principal = parseFloat(document.getElementById('principal').value);
+            const annualInterest = parseFloat(document.getElementById('interest').value);
+            const years = parseFloat(document.getElementById('years').value);
+
+            if (isNaN(principal) || isNaN(annualInterest) || isNaN(years) || principal <= 0 || annualInterest <= 0 || years <= 0) {
+                return; 
+            }
+
+            const monthlyInterestRate = (annualInterest / 100) / 12;
+            const totalNumberOfPayments = years * 12;
+            
+            const emi = (principal * monthlyInterestRate * Math.pow(1 + monthlyInterestRate, totalNumberOfPayments)) / 
+                        (Math.pow(1 + monthlyInterestRate, totalNumberOfPayments) - 1);
+
+            const totalAmountPaid = emi * totalNumberOfPayments;
+            const totalInterestPaid = totalAmountPaid - principal;
+
+            document.getElementById('monthly-payment').innerText = formatCurrency(emi);
+            document.getElementById('summary-principal').innerText = formatCurrency(principal);
+            document.getElementById('summary-interest').innerText = formatCurrency(totalInterestPaid);
+            document.getElementById('summary-total').innerText = formatCurrency(totalAmountPaid);
+
+            updateChart(principal, totalInterestPaid);
+        }
+
+        function updateChart(principal, interest) {
+            const ctx = document.getElementById('loanChart').getContext('2d');
+            
+            if (mortgageChart !== null) {
+                mortgageChart.destroy();
+            }
+
+            mortgageChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Principal Amount', 'Total Interest'],
+                    datasets: [{
+                        data: [principal, interest],
+                        backgroundColor: ['#3b82f6', '#f43f5e'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: "system-ui, sans-serif", size: 13 } } }
+                    }
+                }
+            });
+        }
+
+        // Run calculation when the page first loads
+        window.onload = calculateMortgage;
+    </script>
+</body>
+</html>
